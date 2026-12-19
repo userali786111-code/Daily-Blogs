@@ -1,0 +1,579 @@
+:root { /* Default Light theme tokens */
+  --bg: #f6f7f9; /* Light page background color */
+  --surface: #ffffff; /* Light card, header, and modal background color */
+  --text: #18202c; /* Primary dark ink text color */
+  --muted: #5b6778; /* Secondary muted label and metadata color */
+  --accent: #1d4ed8; /* Primary blue accent color */
+  --accent-text: #ffffff; /* High-contrast text on accent fills */
+  --badge-bg: #eff6ff; /* Soft blue tint for category badges */
+  --border: #e2e8f0; /* Subtle hairline border color */
+  --danger: #b91c1c; /* Destructive red text color */
+  --danger-bg: #fef2f2; /* Soft red background for danger buttons */
+  --danger-border: #fecaca; /* Soft red border for danger buttons */
+  --card-hover-shadow: 0 8px 20px rgba(24, 32, 44, 0.08); /* Subtle elevation shadow on hover */
+  --font-main: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; /* Default sans-serif font stack */
+  --content-width: 980px; /* Default container width for feed and reader */
+  --reader-font-size: 1rem; /* Default article body font size */
+  --reader-line-height: 1.65; /* Default article line spacing */
+}
+
+body[data-theme="dark"] { /* True-black Dark mode overrides */
+  --bg: #000000; /* Pure black background */
+  --surface: #111111; /* Elevated dark card/surface color */
+  --text: #f5f5f5; /* Crisp light text */
+  --muted: #a3a3a3; /* Neutral gray secondary text */
+  --accent: #60a5fa; /* Lighter blue accent for dark surfaces */
+  --accent-text: #090d16; /* Dark text for contrast on light-blue accent */
+  --badge-bg: rgba(96, 165, 250, 0.16); /* Translucent blue badge fill */
+  --border: #262626; /* Dark border color */
+  --danger: #f87171; /* Bright red text for dark mode */
+  --danger-bg: rgba(248, 113, 113, 0.12); /* Translucent red danger fill */
+  --danger-border: rgba(248, 113, 113, 0.35); /* Translucent red danger border */
+  --card-hover-shadow: 0 8px 20px rgba(0, 0, 0, 0.45); /* Deeper hover shadow on dark theme */
+}
+
+body[data-theme="reader"] { /* Warm-paper Reader mode overrides */
+  --bg: #f4ecd8; /* Warm parchment background */
+  --surface: #fbf6ea; /* Soft cream card and modal surface */
+  --text: #2b2118; /* Warm dark brown ink */
+  --muted: #6b5b4b; /* Muted warm brown metadata text */
+  --accent: #8b4513; /* Saddle-brown accent color */
+  --accent-text: #ffffff; /* White text over brown accent */
+  --badge-bg: rgba(139, 69, 19, 0.12); /* Warm tint for category badges */
+  --border: #dfd3bc; /* Warm parchment border */
+  --danger: #991b1b; /* Deep crimson danger text */
+  --danger-bg: rgba(153, 27, 27, 0.08); /* Subtle crimson danger fill */
+  --danger-border: rgba(153, 27, 27, 0.25); /* Subtle crimson danger border */
+  --card-hover-shadow: 0 8px 20px rgba(43, 33, 24, 0.09); /* Warm hover shadow */
+  --font-main: Georgia, "Times New Roman", serif; /* Classic serif reading font */
+  --content-width: 720px; /* Narrower reading measure in Reader mode */
+  --reader-font-size: 1.12rem; /* Slightly larger body font in Reader mode */
+  --reader-line-height: 1.85; /* Extra breathing room between lines in Reader mode */
+}
+
+*, *::before, *::after { /* Applies to all elements and pseudo-elements */
+  box-sizing: border-box; /* Includes padding and borders inside element width/height */
+  margin: 0; /* Removes default outer margin */
+  padding: 0; /* Removes default inner padding */
+}
+
+body { /* Document body layout */
+  font-family: var(--font-main); /* Active font family */
+  background: var(--bg); /* Active background color */
+  color: var(--text); /* Active text color */
+  line-height: 1.6; /* Base line height */
+  min-height: 100vh; /* Full viewport minimum height */
+  display: flex; /* Vertical flex column so footer stays at bottom */
+  flex-direction: column; /* Stacks header, main, and footer vertically */
+  transition: background-color 0.2s ease, color 0.2s ease; /* Smooth theme transition */
+}
+
+:focus-visible { /* Keyboard focus ring */
+  outline: 2px solid var(--accent); /* High-visibility focus outline */
+  outline-offset: 2px; /* Space outside focused element */
+}
+
+.sr-only { /* Visually hidden text for screen readers */
+  position: absolute; /* Removes from normal flow */
+  width: 1px; /* Minimal width */
+  height: 1px; /* Minimal height */
+  padding: 0; /* No padding */
+  margin: -1px; /* Prevents layout shift */
+  overflow: hidden; /* Clips inner text */
+  clip: rect(0, 0, 0, 0); /* Clips rectangular area */
+  white-space: nowrap; /* Prevents wrapping */
+  border: 0; /* No border */
+}
+
+.container { /* Centered main wrapper */
+  max-width: var(--content-width); /* Adapts to active theme width */
+  margin: 0 auto; /* Centers horizontally */
+  padding: 0 20px; /* Horizontal side padding */
+  width: 100%; /* Full width up to max-width */
+  transition: max-width 0.2s ease; /* Smooth width change when toggling Reader mode */
+}
+
+.site-header { /* Sticky top navigation bar */
+  width: 100%; /* Full viewport width */
+  background: var(--surface); /* Header surface color */
+  border-bottom: 1px solid var(--border); /* Bottom divider line */
+  position: sticky; /* Sticks to top while scrolling */
+  top: 0; /* Anchored at top edge */
+  z-index: 10; /* Stays above page content */
+}
+
+.header-inner { /* Flex wrapper inside header */
+  width: 100%; /* Full header width */
+  display: flex; /* Flex layout */
+  flex-wrap: wrap; /* Wraps controls on smaller screens */
+  align-items: center; /* Vertically centers items */
+  justify-content: space-between; /* Brand on left, controls on right */
+  gap: 14px; /* Gap between brand and controls */
+  padding: 14px 28px; /* Inner header spacing */
+}
+
+.brand { /* Site brand link */
+  font-size: 1.35rem; /* Prominent brand size */
+  font-weight: 700; /* Bold brand text */
+  color: var(--text); /* Brand text color */
+  text-decoration: none; /* Removes link underline */
+  margin-right: auto; /* Pushes controls group toward right */
+}
+
+.header-controls { /* Right-aligned controls container */
+  display: flex; /* Flex layout */
+  flex-wrap: wrap; /* Wraps buttons/pills cleanly */
+  align-items: center; /* Vertically centers controls */
+  justify-content: flex-end; /* Aligns toward right edge */
+  gap: 12px; /* Spacing between control groups */
+  margin-left: auto; /* Anchors to right side on wide screens */
+}
+
+.nav-actions { /* Primary page actions group (Home, Last Viewed, Admin) */
+  display: inline-flex; /* Inline flex row */
+  flex-wrap: wrap; /* Wraps if needed */
+  align-items: center; /* Vertical alignment */
+  gap: 6px; /* Space between buttons */
+}
+
+.nav-btn { /* Navigation button and link-button style */
+  border: 1px solid var(--border); /* Button border */
+  background: var(--surface); /* Button background */
+  color: var(--text); /* Button text color */
+  padding: 6px 12px; /* Comfortable button padding */
+  border-radius: 8px; /* Rounded corners */
+  cursor: pointer; /* Pointer cursor on hover */
+  font-size: 0.88rem; /* Compact navigation label size */
+  font-weight: 500; /* Medium font weight */
+  font-family: inherit; /* Inherits theme font */
+  text-decoration: none; /* Removes underline on <a> links */
+  display: inline-flex; /* Inline flex alignment */
+  align-items: center; /* Vertical centering */
+  transition: border-color 0.15s ease, background-color 0.15s ease; /* Smooth hover/active state */
+}
+
+.nav-btn:hover { /* Hover border feedback */
+  border-color: var(--accent); /* Highlights border in accent color */
+}
+
+.nav-btn.active { /* Active navigation button state */
+  background: var(--accent); /* Accent fill */
+  color: var(--accent-text); /* High-contrast active text */
+  border-color: var(--accent); /* Matching border */
+}
+
+.category-nav { /* Category filter pills container */
+  display: flex; /* Flex row */
+  flex-wrap: wrap; /* Wraps category buttons */
+  gap: 8px; /* Space between category pills */
+}
+
+.cat-btn { /* Individual category filter pill */
+  border: 1px solid var(--border); /* Pill border */
+  background: var(--surface); /* Pill background */
+  color: var(--text); /* Pill text color */
+  padding: 6px 12px; /* Pill padding */
+  border-radius: 999px; /* Full pill radius */
+  cursor: pointer; /* Pointer cursor */
+  font-size: 0.9rem; /* Category font size */
+  font-family: inherit; /* Inherits theme font */
+}
+
+.cat-btn:hover { /* Hover border highlight */
+  border-color: var(--accent); /* Accent border on hover */
+}
+
+.cat-btn.active { /* Selected category pill */
+  background: var(--accent); /* Active accent fill */
+  color: var(--accent-text); /* High-contrast text */
+  border-color: var(--accent); /* Matching border */
+}
+
+.theme-switcher { /* Light / Dark / Reader segmented control */
+  display: inline-flex; /* Inline flex row */
+  border: 1px solid var(--border); /* Outer segmented border */
+  border-radius: 999px; /* Pill shape */
+  overflow: hidden; /* Clips child buttons to pill shape */
+  background: var(--bg); /* Background behind unselected modes */
+}
+
+.theme-btn { /* Individual mode segment button */
+  border: none; /* No individual border inside group */
+  background: transparent; /* Transparent when inactive */
+  color: var(--muted); /* Muted text when inactive */
+  padding: 6px 11px; /* Compact segment padding */
+  font-size: 0.85rem; /* Compact label size */
+  font-family: inherit; /* Inherits theme font */
+  cursor: pointer; /* Pointer cursor */
+}
+
+.theme-btn.active { /* Active theme segment */
+  background: var(--accent); /* Accent background */
+  color: var(--accent-text); /* Contrasting text */
+  font-weight: 600; /* Bold active label */
+}
+
+.main-layout { /* Main content area between header and footer */
+  flex: 1; /* Grows to push footer down on short pages */
+}
+
+.hero { /* Top welcome and search section */
+  padding: 36px 0 24px; /* Top and bottom spacing */
+}
+
+.hero h1 { /* Hero main heading */
+  font-size: 2rem; /* Large display heading */
+  margin-bottom: 6px; /* Space below heading */
+}
+
+.hero p { /* Hero subtitle */
+  color: var(--muted); /* Muted description text */
+}
+
+.search-box { /* Search input and clear button wrapper */
+  margin-top: 18px; /* Space below hero subtitle */
+  display: flex; /* Flex row */
+  align-items: center; /* Vertically centers input and clear button */
+  gap: 8px; /* Gap between input and clear button */
+  max-width: 520px; /* Caps search bar width */
+}
+
+.search-input { /* Search text field */
+  flex: 1; /* Fills available width in search-box */
+  padding: 10px 14px; /* Comfortable typing padding */
+  border-radius: 10px; /* Rounded search box corners */
+  border: 1px solid var(--border); /* Theme border */
+  background: var(--surface); /* Card-like input background */
+  color: var(--text); /* Typed text color */
+  font-size: 0.95rem; /* Search input text size */
+  font-family: inherit; /* Inherits theme font */
+  outline: none; /* Custom focus ring applied below */
+}
+
+.search-input:focus { /* Focused search field */
+  border-color: var(--accent); /* Accent border on focus */
+  box-shadow: 0 0 0 3px var(--badge-bg); /* Soft focus ring */
+}
+
+.clear-search-btn { /* Clear search and secondary action button */
+  border: 1px solid var(--border); /* Button border */
+  background: var(--surface); /* Button background */
+  color: var(--muted); /* Muted text by default */
+  padding: 8px 12px; /* Button padding */
+  border-radius: 8px; /* Rounded corners */
+  font-size: 0.86rem; /* Compact label size */
+  font-family: inherit; /* Inherits theme font */
+  cursor: pointer; /* Pointer cursor */
+}
+
+.clear-search-btn:hover { /* Hover state for clear/secondary button */
+  color: var(--text); /* Brighter text on hover */
+  border-color: var(--accent); /* Accent border on hover */
+}
+
+.clear-search-btn.danger { /* Destructive button variant */
+  color: var(--danger); /* Danger text color */
+  border-color: var(--danger-border); /* Danger border color */
+  background: var(--danger-bg); /* Danger tint fill */
+}
+
+.posts-grid { /* Responsive blog post card grid */
+  display: grid; /* CSS Grid layout */
+  grid-template-columns: repeat(auto-fit, minmax(270px, 1fr)); /* Responsive columns at least 270px wide */
+  gap: 20px; /* Gap between post cards */
+  padding-bottom: 48px; /* Bottom spacing before footer */
+}
+
+.empty-state { /* Message card when no posts match or while loading */
+  grid-column: 1 / -1; /* Spans across all grid columns */
+  background: var(--surface); /* Card surface */
+  border: 1px solid var(--border); /* Card border */
+  border-radius: 12px; /* Rounded corners */
+  padding: 28px; /* Generous inner padding */
+  text-align: center; /* Centered message text */
+  color: var(--muted); /* Muted message color */
+}
+
+.post-card { /* Individual blog post card */
+  background: var(--surface); /* Card background */
+  border: 1px solid var(--border); /* Card border */
+  border-radius: 12px; /* Rounded corners */
+  overflow: hidden; /* Clips image and corners cleanly */
+  display: flex; /* Vertical flex layout */
+  flex-direction: column; /* Stacks image and content vertically */
+  cursor: pointer; /* Indicates clickable card */
+  transition: transform 0.15s ease, box-shadow 0.15s ease, background-color 0.2s ease; /* Smooth hover/theme transition */
+}
+
+.post-card:hover { /* Card hover elevation */
+  transform: translateY(-2px); /* Slight upward lift */
+  box-shadow: var(--card-hover-shadow); /* Theme-aware shadow */
+}
+
+.card-image { /* Top thumbnail image on a post card */
+  width: 100%; /* Full card width */
+  height: 180px; /* Fixed thumbnail height */
+  object-fit: cover; /* Crops cleanly without distortion */
+  display: block; /* Eliminates inline image bottom gap */
+  border-bottom: 1px solid var(--border); /* Divider below thumbnail */
+}
+
+.card-content { /* Text container inside post card */
+  padding: 20px; /* Inner card padding */
+  display: flex; /* Flex column */
+  flex-direction: column; /* Stacks badge/meta, title, excerpt, and footer info */
+  gap: 10px; /* Consistent vertical spacing inside card */
+  flex: 1; /* Fills remaining card height evenly */
+}
+
+.card-top { /* Row for category pill and reading time */
+  display: flex; /* Flex row */
+  align-items: center; /* Vertically aligns badge and read time */
+  justify-content: space-between; /* Puts badge on left and read time on right */
+  gap: 8px; /* Minimum gap between items */
+}
+
+.badge { /* Category pill badge */
+  display: inline-block; /* Inline block sizing */
+  width: fit-content; /* Wraps tightly around text */
+  font-size: 0.78rem; /* Small badge label */
+  font-weight: 600; /* Semi-bold label */
+  color: var(--accent); /* Accent badge text */
+  background: var(--badge-bg); /* Tinted badge background */
+  padding: 3px 10px; /* Pill padding */
+  border-radius: 999px; /* Full pill shape */
+}
+
+.read-time { /* Estimated reading time text */
+  font-size: 0.82rem; /* Small label size */
+  color: var(--muted); /* Muted text color */
+  white-space: nowrap; /* Keeps "3 min read" on a single line */
+}
+
+.post-card h2 { /* Card title heading */
+  font-size: 1.15rem; /* Card heading size */
+  line-height: 1.35; /* Crisp heading line height */
+}
+
+.post-card p { /* Card excerpt text */
+  color: var(--muted); /* Muted excerpt color */
+  font-size: 0.95rem; /* Readable excerpt size */
+}
+
+.meta { /* Post date and secondary metadata text */
+  font-size: 0.85rem; /* Compact metadata size */
+  color: var(--muted); /* Muted text color */
+}
+
+.actions { /* Action buttons group */
+  display: flex; /* Flex row */
+  flex-wrap: wrap; /* Wraps buttons on narrow spaces */
+  gap: 8px; /* Space between buttons */
+  align-items: center; /* Vertical alignment */
+}
+
+.article-reader,
+.info-panel { /* Full article view and info/legal page container */
+  background: var(--surface); /* Surface background */
+  border: 1px solid var(--border); /* Subtle border */
+  border-radius: 12px; /* Rounded corners */
+  padding: 28px; /* Generous reading padding */
+  margin-top: 24px; /* Top spacing below header */
+  margin-bottom: 48px; /* Bottom spacing above footer */
+}
+
+.article-reader h2,
+.info-panel h2 { /* Article and info page titles */
+  font-size: 1.75rem; /* Large readable heading */
+  margin: 10px 0 6px; /* Vertical spacing around heading */
+}
+
+.reader-image { /* Featured image inside open article */
+  width: 100%; /* Full article container width */
+  max-height: 420px; /* Caps height so text stays visible */
+  object-fit: cover; /* Crops cleanly */
+  border-radius: 10px; /* Rounded image corners */
+  margin-top: 16px; /* Space above cover image */
+  border: 1px solid var(--border); /* Subtle image border */
+}
+
+.reader-body,
+.info-content { /* Article paragraphs and info page paragraphs */
+  margin-top: 18px; /* Space below header/image */
+  display: flex; /* Flex column */
+  flex-direction: column; /* Stacks paragraphs vertically */
+  gap: 16px; /* Paragraph spacing */
+  font-size: var(--reader-font-size); /* Uses active theme body font size */
+  line-height: var(--reader-line-height); /* Uses active theme line height */
+}
+
+.back-btn { /* Back navigation button inside reader and info panel */
+  border: 1px solid var(--border); /* Button border */
+  background: var(--bg); /* Recessed button background */
+  color: var(--text); /* Button text color */
+  padding: 8px 14px; /* Comfortable padding */
+  border-radius: 8px; /* Rounded corners */
+  cursor: pointer; /* Pointer cursor */
+  margin-bottom: 14px; /* Space below back button */
+  font-size: 0.9rem; /* Button font size */
+  font-family: inherit; /* Inherits theme font */
+}
+
+.back-btn:hover { /* Hover border highlight on back button */
+  border-color: var(--accent); /* Accent border on hover */
+}
+
+dialog.reader-edit-dialog { /* Styled multi-line edit modal dialog */
+  max-width: 680px; /* Caps width for comfortable editing */
+  width: calc(100% - 28px); /* Responsive width with horizontal margin */
+  margin: auto; /* Centers modal in viewport */
+  background: var(--surface); /* Theme surface color */
+  color: var(--text); /* Theme text color */
+  border: 1px solid var(--border); /* Theme border */
+  border-radius: 14px; /* Rounded modal corners */
+  padding: 24px; /* Inner modal padding */
+  box-shadow: 0 20px 45px rgba(0, 0, 0, 0.35); /* Elevated drop shadow */
+}
+
+dialog.reader-edit-dialog::backdrop { /* Dimmed backdrop behind open modal */
+  background: rgba(0, 0, 0, 0.58); /* Semi-transparent dark overlay */
+}
+
+.modal-header { /* Modal top bar */
+  display: flex; /* Flex row */
+  justify-content: space-between; /* Title on left, Close button on right */
+  align-items: center; /* Vertical centering */
+  gap: 12px; /* Space between title and Close button */
+  margin-bottom: 14px; /* Space below header */
+}
+
+.modal-field { /* Form field wrapper inside edit modal */
+  display: flex; /* Flex column */
+  flex-direction: column; /* Label above input/textarea */
+  gap: 6px; /* Gap between label and control */
+  margin-bottom: 12px; /* Space between fields */
+}
+
+.modal-field label { /* Modal field label */
+  font-size: 0.9rem; /* Slightly compact label */
+  font-weight: 600; /* Semi-bold label */
+}
+
+.modal-field input,
+.modal-field textarea { /* Modal inputs and multi-line textarea */
+  width: 100%; /* Full modal width */
+  padding: 10px 12px; /* Comfortable typing padding */
+  border-radius: 8px; /* Rounded field corners */
+  border: 1px solid var(--border); /* Theme border */
+  background: var(--bg); /* Recessed input background */
+  color: var(--text); /* Typed text color */
+  font-family: inherit; /* Inherits theme font */
+  font-size: 0.95rem; /* Readable editing text size */
+}
+
+.modal-field textarea { /* Multi-line content textarea in edit modal */
+  resize: vertical; /* Allows vertical resizing */
+  min-height: 180px; /* Generous height for multi-line posts */
+  line-height: 1.6; /* Comfortable line spacing while editing */
+}
+
+.modal-meta-row { /* Word count and formatting hint row in modal */
+  display: flex; /* Flex row */
+  justify-content: space-between; /* Separates word count and hint */
+  align-items: center; /* Vertical alignment */
+  flex-wrap: wrap; /* Wraps cleanly on narrow screens */
+  gap: 8px; /* Gap when wrapped */
+  font-size: 0.84rem; /* Compact helper text */
+  color: var(--muted); /* Muted text color */
+  margin-bottom: 14px; /* Space above Save/Cancel buttons */
+}
+
+.modal-preview-box { /* Cover image preview card inside edit modal */
+  border: 1px solid var(--border); /* Theme border */
+  border-radius: 10px; /* Rounded corners */
+  padding: 10px; /* Inner spacing */
+  background: var(--bg); /* Recessed box background */
+  margin-bottom: 12px; /* Space below preview box */
+}
+
+.modal-preview-img { /* Preview image inside edit modal */
+  display: block; /* Block image */
+  max-width: 100%; /* Prevents horizontal overflow */
+  max-height: 200px; /* Caps preview image height */
+  border-radius: 8px; /* Rounded corners */
+  object-fit: cover; /* Crops cleanly */
+  margin-bottom: 8px; /* Space above Remove Image button */
+}
+
+.modal-msg { /* Status or validation message inside edit modal */
+  min-height: 20px; /* Reserves height to prevent layout jump */
+  font-size: 0.9rem; /* Readable message size */
+  font-weight: 600; /* Semi-bold status text */
+  margin-top: 10px; /* Space above status line */
+}
+
+.site-footer { /* Full-width bottom footer bar */
+  width: 100%; /* Full width */
+  background: var(--surface); /* Footer surface color */
+  border-top: 1px solid var(--border); /* Top border divider */
+  padding: 18px 0; /* Vertical footer padding */
+}
+
+.footer-inner { /* Flex layout inside footer */
+  width: 100%; /* Full width */
+  display: flex; /* Flex row */
+  flex-wrap: wrap; /* Wraps copyright and links on small screens */
+  align-items: center; /* Vertical alignment */
+  justify-content: space-between; /* Copyright on left, links on right */
+  gap: 12px; /* Gap between groups */
+  padding: 0 28px; /* Horizontal footer padding */
+}
+
+.copyright { /* Footer copyright text */
+  font-size: 0.88rem; /* Compact footer text */
+  color: var(--muted); /* Muted copyright color */
+}
+
+.footer-links { /* Footer navigation links container */
+  display: flex; /* Flex row */
+  flex-wrap: wrap; /* Wraps links cleanly */
+  align-items: center; /* Vertical alignment */
+  gap: 18px; /* Spacing between footer links */
+}
+
+.footer-link-btn { /* Footer link and info button styling */
+  border: none; /* No border */
+  background: transparent; /* Transparent background */
+  color: var(--muted); /* Muted link color */
+  font-size: 0.88rem; /* Compact link size */
+  font-family: inherit; /* Inherits theme font */
+  text-decoration: none; /* Reset before underline below */
+  cursor: pointer; /* Pointer cursor */
+  text-decoration: underline; /* Underlined footer links */
+  text-underline-offset: 3px; /* Clean gap below underline */
+}
+
+.footer-link-btn:hover { /* Hover color for footer links */
+  color: var(--accent); /* Highlights in accent color */
+}
+
+.hidden { /* Utility class to hide elements */
+  display: none !important; /* Overrides display properties when toggled */
+}
+
+@media (max-width: 640px) { /* Mobile screen adjustments */
+  .header-inner,
+  .footer-inner { /* Tighter side padding on phones */
+    padding: 14px 16px; /* Compact horizontal padding */
+  }
+
+  .header-controls { /* Left-aligns controls when wrapped on mobile */
+    justify-content: flex-start; /* Aligns left */
+    margin-left: 0; /* Removes auto left margin */
+  }
+
+  .article-reader,
+  .info-panel { /* Slightly more compact padding on mobile */
+    padding: 20px; /* Mobile card padding */
+  }
+}

@@ -1,0 +1,391 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Admin Studio — Daily Blog</title>
+  <link rel="stylesheet" href="style.css" />
+  <link rel="stylesheet" href="admin.css" />
+</head>
+<body>
+  <header class="site-header">
+    <div class="header-inner">
+      <div class="admin-brand-wrap">
+        <button id="sidebar-toggle-btn" type="button" class="hamburger-btn admin-mobile-only" aria-label="Toggle navigation" aria-expanded="false">
+          <span class="hamburger-lines" aria-hidden="true">
+            <span></span>
+            <span></span>
+            <span></span>
+          </span>
+        </button>
+        <a href="./index.html" class="brand">Daily Blog Admin</a>
+      </div>
+
+      <div class="header-controls">
+        <div class="nav-actions" role="group" aria-label="Admin navigation">
+          <a href="./index.html" class="nav-btn">View Blog</a>
+          <button id="admin-logout-btn" type="button" class="clear-search-btn danger hidden">Sign Out</button>
+        </div>
+
+        <div class="theme-switcher" role="group" aria-label="Display mode">
+          <button type="button" class="theme-btn active" data-theme="light">Light</button>
+          <button type="button" class="theme-btn" data-theme="dark">Dark</button>
+          <button type="button" class="theme-btn" data-theme="reader">Reader</button>
+        </div>
+      </div>
+    </div>
+
+    <div id="admin-horiz-wrap" class="admin-horiz-wrap hidden">
+      <nav id="admin-horiz-nav" class="admin-horiz-nav" aria-label="Admin sections">
+        <button type="button" class="horiz-link active" data-view="dashboard">Overview</button>
+        <button type="button" class="horiz-link" data-view="home-preview">Home Overview</button>
+        <button type="button" class="horiz-link" data-view="create">Add Post</button>
+        <button type="button" class="horiz-link" data-view="manage">Manage</button>
+        <button type="button" class="horiz-link" data-view="drafts">Drafts</button>
+        <button type="button" class="horiz-link" data-view="trash">Trash</button>
+        <button type="button" class="horiz-link" data-view="categories">Categories</button>
+        <button type="button" class="horiz-link" data-view="media">Media</button>
+        <button type="button" class="horiz-link" data-view="settings">Tools</button>
+      </nav>
+      <div class="horiz-meta">
+        <span id="admin-user-label" class="meta">Signed in</span>
+        <button id="sidebar-refresh-btn" type="button" class="nav-btn">Refresh</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="main-layout">
+    <section id="login-section" class="container admin-main">
+      <div class="admin-card admin-login-card">
+        <h1>Admin Sign In</h1>
+        <p class="meta">Sign in with your authorized admin account to open the studio.</p>
+
+        <form id="admin-login-form" class="admin-form">
+          <div class="modal-field">
+            <label for="admin-email">Email</label>
+            <input id="admin-email" type="email" autocomplete="username" required />
+          </div>
+
+          <div class="modal-field">
+            <label for="admin-password">Password</label>
+            <input id="admin-password" type="password" autocomplete="current-password" required />
+          </div>
+
+          <div class="actions">
+            <button id="admin-login-btn" type="submit" class="nav-btn active">Sign In</button>
+          </div>
+        </form>
+
+        <p id="admin-login-msg" class="modal-msg" role="status" aria-live="polite"></p>
+      </div>
+    </section>
+
+    <div id="admin-shell" class="admin-shell hidden">
+      <section class="admin-content">
+        <div id="view-dashboard" class="admin-view">
+          <div class="admin-topbar">
+            <div>
+              <h1>Studio Overview</h1>
+              <p class="meta">Quick summary of your blog content and actions.</p>
+            </div>
+            <div class="actions">
+              <button type="button" class="nav-btn" data-jump-view="home-preview">Home Overview</button>
+              <button type="button" class="nav-btn active" data-jump-view="create">+ Add Post</button>
+            </div>
+          </div>
+
+          <div class="admin-stats">
+            <div class="admin-stat-card"><span class="meta">Published</span><strong id="stat-published">0</strong></div>
+            <div class="admin-stat-card"><span class="meta">Drafts</span><strong id="stat-drafts">0</strong></div>
+            <div class="admin-stat-card"><span class="meta">In Trash</span><strong id="stat-trash">0</strong></div>
+            <div class="admin-stat-card"><span class="meta">Categories</span><strong id="stat-categories">0</strong></div>
+            <div class="admin-stat-card"><span class="meta">Total Words</span><strong id="stat-words">0</strong></div>
+          </div>
+
+          <div class="admin-card">
+            <h2>Recent Posts</h2>
+            <div id="dashboard-recent-list" class="admin-posts-list" style="margin-top: 12px;"></div>
+          </div>
+        </div>
+
+        <div id="view-home-preview" class="admin-view hidden">
+          <div class="admin-topbar">
+            <div>
+              <h1>Home Overview</h1>
+              <p class="meta">Inspect the live public blog UI before editing or resharing posts.</p>
+            </div>
+            <div class="actions">
+              <button type="button" class="nav-btn preview-size-btn active" data-preview-width="full">Desktop</button>
+              <button type="button" class="nav-btn preview-size-btn" data-preview-width="mobile">Mobile</button>
+              <button id="reload-preview-btn" type="button" class="nav-btn">Reload UI</button>
+              <a href="./index.html" target="_blank" rel="noopener noreferrer" class="nav-btn active">Open Full Page</a>
+            </div>
+          </div>
+
+          <div class="admin-card preview-stage-card">
+            <div id="preview-frame-shell" class="preview-frame-shell">
+              <iframe id="home-preview-frame" src="./index.html" title="Live Home Page Overview" loading="lazy"></iframe>
+            </div>
+          </div>
+        </div>
+
+        <div id="view-create" class="admin-view hidden">
+          <div class="admin-topbar">
+            <div>
+              <h1>Add New Post</h1>
+              <p class="meta">Publish live immediately or save as a draft.</p>
+            </div>
+          </div>
+
+          <div class="admin-card">
+            <form id="create-post-form" class="admin-form" style="margin-top: 0;">
+              <div class="admin-grid-2">
+                <div class="modal-field">
+                  <label for="create-title">Title</label>
+                  <input id="create-title" type="text" placeholder="e.g., Shipping a Static Blog with Firestore" required />
+                </div>
+
+                <div class="modal-field">
+                  <label for="create-category">Category</label>
+                  <input id="create-category" type="text" list="category-suggestions" placeholder="Guides" required />
+                  <datalist id="category-suggestions"></datalist>
+                </div>
+              </div>
+
+              <div class="admin-grid-2">
+                <div class="modal-field">
+                  <label for="create-summary">Summary / Excerpt (Optional)</label>
+                  <input id="create-summary" type="text" placeholder="Short preview shown on feed cards..." />
+                </div>
+
+                <div class="modal-field">
+                  <label for="create-status">Post Status</label>
+                  <select id="create-status">
+                    <option value="published" selected>Published (Live)</option>
+                    <option value="draft">Draft (Hidden)</option>
+                  </select>
+                </div>
+              </div>
+
+              <div class="modal-field">
+                <label for="create-image-url">Cover Image URL (Optional)</label>
+                <input id="create-image-url" type="url" placeholder="https://example.com/cover.jpg" />
+              </div>
+
+              <div id="create-preview-wrap" class="modal-preview-box hidden">
+                <img id="create-preview-img" class="modal-preview-img" alt="New post cover preview" />
+                <button id="create-clear-img-btn" type="button" class="clear-search-btn">Remove Image</button>
+              </div>
+
+              <div class="modal-field">
+                <label for="create-content">Content</label>
+                <textarea id="create-content" rows="10" placeholder="Write your article here..." required></textarea>
+              </div>
+
+              <div class="modal-meta-row">
+                <span id="create-word-count">0 words · 1 min read</span>
+                <span>Separate paragraphs with a blank line</span>
+              </div>
+
+              <div class="actions">
+                <button id="create-submit-btn" type="submit" class="nav-btn active">Save Post</button>
+                <button id="create-reset-btn" type="button" class="back-btn" style="margin-bottom: 0;">Clear Form</button>
+              </div>
+            </form>
+
+            <p id="create-msg" class="modal-msg" role="status" aria-live="polite"></p>
+          </div>
+        </div>
+
+        <div id="view-manage" class="admin-view hidden">
+          <div class="admin-topbar">
+            <div>
+              <h1>Manage Posts</h1>
+              <p class="meta">Edit, reshare, duplicate, move to drafts, or delete published posts.</p>
+            </div>
+            <div class="actions">
+              <button type="button" class="nav-btn" data-jump-view="home-preview">Check Home UI</button>
+              <button type="button" class="nav-btn active" data-jump-view="create">+ Add New</button>
+            </div>
+          </div>
+
+          <div class="admin-card">
+            <div class="admin-manage-header">
+              <h2>Published Posts</h2>
+              <div class="actions">
+                <input id="admin-search-input" type="search" class="search-input admin-search" placeholder="Search title or category..." />
+                <select id="admin-category-filter" class="admin-select">
+                  <option value="All">All Categories</option>
+                </select>
+              </div>
+            </div>
+            <div id="admin-posts-list" class="admin-posts-list" aria-live="polite"></div>
+          </div>
+        </div>
+
+        <div id="view-drafts" class="admin-view hidden">
+          <div class="admin-topbar">
+            <div>
+              <h1>Drafts</h1>
+              <p class="meta">Unpublished posts you can edit or publish anytime.</p>
+            </div>
+          </div>
+          <div class="admin-card">
+            <div id="admin-drafts-list" class="admin-posts-list" aria-live="polite"></div>
+          </div>
+        </div>
+
+        <div id="view-trash" class="admin-view hidden">
+          <div class="admin-topbar">
+            <div>
+              <h1>Trash</h1>
+              <p class="meta">Restore deleted posts or permanently remove them from Firestore.</p>
+            </div>
+            <button id="empty-trash-btn" type="button" class="clear-search-btn danger">Empty Trash</button>
+          </div>
+          <div class="admin-card">
+            <div id="admin-trash-list" class="admin-posts-list" aria-live="polite"></div>
+          </div>
+        </div>
+
+        <div id="view-categories" class="admin-view hidden">
+          <div class="admin-topbar">
+            <div>
+              <h1>Categories</h1>
+              <p class="meta">Review post counts and bulk-rename any category across posts.</p>
+            </div>
+          </div>
+          <div class="admin-card">
+            <div id="admin-categories-list" class="admin-posts-list"></div>
+          </div>
+        </div>
+
+        <div id="view-media" class="admin-view hidden">
+          <div class="admin-topbar">
+            <div>
+              <h1>Media Gallery</h1>
+              <p class="meta">All cover image URLs currently used across your blog posts.</p>
+            </div>
+          </div>
+          <div id="admin-media-grid" class="admin-media-grid"></div>
+        </div>
+
+        <div id="view-settings" class="admin-view hidden">
+          <div class="admin-topbar">
+            <div>
+              <h1>Tools &amp; Export</h1>
+              <p class="meta">Backup your blog data or copy quick utility links.</p>
+            </div>
+          </div>
+          <div class="admin-card">
+            <h2>Backup &amp; Utilities</h2>
+            <p class="meta" style="margin: 6px 0 14px;">Download all posts (published, drafts, and trash) as a JSON backup file.</p>
+            <div class="actions">
+              <button id="export-json-btn" type="button" class="nav-btn active">Export All Posts (JSON)</button>
+              <button id="copy-blog-url-btn" type="button" class="nav-btn">Copy Public Blog URL</button>
+            </div>
+            <p id="settings-msg" class="modal-msg" role="status" aria-live="polite"></p>
+          </div>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <dialog id="reader-edit-dialog" class="reader-edit-dialog">
+    <div class="modal-header">
+      <h2 style="margin: 0;">Edit Blog Post</h2>
+      <button id="reader-close-edit-btn" type="button" class="back-btn" style="margin-bottom: 0;" aria-label="Close edit modal">Close</button>
+    </div>
+
+    <form id="reader-edit-form">
+      <input id="reader-edit-id" type="hidden" />
+
+      <div class="admin-grid-2">
+        <div class="modal-field">
+          <label for="reader-edit-title">Title</label>
+          <input id="reader-edit-title" type="text" required />
+        </div>
+
+        <div class="modal-field">
+          <label for="reader-edit-category">Category</label>
+          <input id="reader-edit-category" type="text" list="category-suggestions" required />
+        </div>
+      </div>
+
+      <div class="admin-grid-2">
+        <div class="modal-field">
+          <label for="reader-edit-summary">Summary / Excerpt (Optional)</label>
+          <input id="reader-edit-summary" type="text" />
+        </div>
+
+        <div class="modal-field">
+          <label for="reader-edit-status">Status</label>
+          <select id="reader-edit-status">
+            <option value="published">Published</option>
+            <option value="draft">Draft</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="modal-field">
+        <label for="reader-edit-image-url">Cover Image URL (Optional)</label>
+        <input id="reader-edit-image-url" type="url" placeholder="https://example.com/cover-image.jpg" />
+      </div>
+
+      <div id="reader-edit-preview-wrap" class="modal-preview-box hidden">
+        <img id="reader-edit-preview-img" class="modal-preview-img" alt="Cover image preview" />
+        <button id="reader-clear-img-btn" type="button" class="clear-search-btn">Remove Image</button>
+      </div>
+
+      <div class="modal-field">
+        <label for="reader-edit-content">Content</label>
+        <textarea id="reader-edit-content" rows="8" required></textarea>
+      </div>
+
+      <div class="modal-meta-row">
+        <span id="reader-edit-word-count">0 words · 1 min read</span>
+        <span>Separate paragraphs with a blank line</span>
+      </div>
+
+      <div class="actions">
+        <button id="reader-save-edit-btn" type="submit" class="nav-btn active">Save Changes</button>
+        <button id="reader-cancel-edit-btn" type="button" class="back-btn" style="margin-bottom: 0;">Cancel</button>
+      </div>
+    </form>
+
+    <p id="reader-edit-msg" class="modal-msg" role="status" aria-live="polite"></p>
+  </dialog>
+
+  <dialog id="reshare-dialog" class="reader-edit-dialog" style="max-width: 520px;">
+    <div class="modal-header">
+      <h2 style="margin: 0;">Reshare Post</h2>
+      <button id="reshare-close-btn" type="button" class="back-btn" style="margin-bottom: 0;">Close</button>
+    </div>
+
+    <p id="reshare-post-title" class="admin-post-title" style="margin-bottom: 12px;"></p>
+
+    <div class="modal-field">
+      <label for="reshare-url-input">Share Link</label>
+      <input id="reshare-url-input" type="text" readonly />
+    </div>
+
+    <div class="actions" style="margin-bottom: 14px;">
+      <button id="reshare-copy-btn" type="button" class="nav-btn active">Copy Link</button>
+      <a id="reshare-whatsapp" class="nav-btn" target="_blank" rel="noopener noreferrer">WhatsApp</a>
+      <a id="reshare-x" class="nav-btn" target="_blank" rel="noopener noreferrer">X / Twitter</a>
+      <a id="reshare-facebook" class="nav-btn" target="_blank" rel="noopener noreferrer">Facebook</a>
+    </div>
+
+    <div class="modal-preview-box" style="margin-bottom: 0;">
+      <p class="meta" style="margin-bottom: 8px;">Want this post to appear at the very top of your blog feed again?</p>
+      <button id="reshare-bump-btn" type="button" class="nav-btn">Reshare to Top of Feed</button>
+    </div>
+
+    <p id="reshare-msg" class="modal-msg" role="status" aria-live="polite"></p>
+  </dialog>
+
+  <div id="admin-toast" class="admin-toast hidden" role="status" aria-live="polite"></div>
+
+  <script type="module" src="./admin.js"></script>
+</body>
+</html>

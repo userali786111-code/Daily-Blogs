@@ -1,0 +1,225 @@
+<!DOCTYPE html> <!-- Declares HTML5 document -->
+<html lang="en"> <!-- Sets page language to English -->
+<head> <!-- Head metadata and stylesheet links -->
+  <meta charset="UTF-8" /> <!-- Uses UTF-8 encoding -->
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" /> <!-- Responsive viewport settings -->
+  <title>Daily Blog — Blogs-129</title> <!-- Browser tab title -->
+  <link rel="stylesheet" href="style.css" /> <!-- Links external blog stylesheet -->
+  <style> /* Modal dialog styling matching index.html theme tokens */
+    dialog.reader-edit-dialog { /* Styled edit modal container */
+      max-width: 680px; /* Caps modal width for comfortable editing */
+      width: calc(100% - 28px); /* Responsive width with horizontal margin */
+      margin: auto; /* Centers dialog in viewport */
+      background: var(--surface); /* Matches active Light/Dark/Reader card surface */
+      color: var(--text); /* Matches active theme text color */
+      border: 1px solid var(--border); /* Matches active theme border */
+      border-radius: 14px; /* Rounded corners */
+      padding: 24px; /* Inner modal padding */
+      box-shadow: 0 20px 45px rgba(0, 0, 0, 0.35); /* Elevated shadow */
+    }
+
+    dialog.reader-edit-dialog::backdrop { /* Dimmed backdrop behind open modal */
+      background: rgba(0, 0, 0, 0.58); /* Semi-transparent dark overlay */
+    }
+
+    .modal-header { /* Top row inside edit modal */
+      display: flex; /* Flex layout */
+      justify-content: space-between; /* Heading on left, Close button on right */
+      align-items: center; /* Vertically centers items */
+      gap: 12px; /* Space between title and Close button */
+      margin-bottom: 14px; /* Gap below header */
+    }
+
+    .modal-field { /* Form field wrapper inside edit modal */
+      display: flex; /* Vertical stack */
+      flex-direction: column; /* Label above input */
+      gap: 6px; /* Gap between label and field */
+      margin-bottom: 12px; /* Spacing between fields */
+    }
+
+    .modal-field label { /* Field label styling */
+      font-size: 0.9rem; /* Slightly smaller than body text */
+      font-weight: 600; /* Semi-bold label */
+    }
+
+    .modal-field input,
+    .modal-field textarea { /* Inputs and multi-line textarea inside edit modal */
+      width: 100%; /* Full modal width */
+      padding: 10px 12px; /* Comfortable typing padding */
+      border-radius: 8px; /* Rounded field corners */
+      border: 1px solid var(--border); /* Theme border */
+      background: var(--bg); /* Recessed field background */
+      color: var(--text); /* Typed text color */
+      font-family: inherit; /* Inherits theme font */
+      font-size: 0.95rem; /* Readable input text size */
+    }
+
+    .modal-field textarea { /* Multi-line content box styling */
+      resize: vertical; /* Allows vertical resizing */
+      min-height: 180px; /* Generous multi-line editing height */
+      line-height: 1.6; /* Comfortable line spacing while editing */
+    }
+
+    .modal-meta-row { /* Word count and status row in modal */
+      display: flex; /* Flex layout */
+      justify-content: space-between; /* Separates word count and hint */
+      align-items: center; /* Vertical alignment */
+      flex-wrap: wrap; /* Wraps cleanly on narrow screens */
+      gap: 8px; /* Spacing between items */
+      font-size: 0.84rem; /* Compact helper size */
+      color: var(--muted); /* Muted text color */
+      margin-bottom: 14px; /* Space above action buttons */
+    }
+
+    .modal-preview-box { /* Cover image preview box inside modal */
+      border: 1px solid var(--border); /* Theme border */
+      border-radius: 10px; /* Rounded corners */
+      padding: 10px; /* Inner spacing */
+      background: var(--bg); /* Recessed box background */
+      margin-bottom: 12px; /* Space below preview box */
+    }
+
+    .modal-preview-img { /* Preview image inside modal */
+      display: block; /* Block image */
+      max-width: 100%; /* Prevents horizontal overflow */
+      max-height: 200px; /* Caps preview height */
+      border-radius: 8px; /* Rounded image corners */
+      object-fit: cover; /* Crops cleanly */
+      margin-bottom: 8px; /* Space above remove button */
+    }
+
+    .modal-msg { /* Status or validation message in modal */
+      min-height: 20px; /* Prevents layout jump */
+      font-size: 0.9rem; /* Readable message size */
+      font-weight: 600; /* Semi-bold feedback text */
+      margin-top: 10px; /* Space above status message */
+    }
+  </style> <!-- End of modal styles -->
+</head> <!-- End of head -->
+<body> <!-- Main page body -->
+  <header class="site-header"> <!-- Sticky top navigation header -->
+    <div class="header-inner"> <!-- Inner flex container for brand and controls -->
+      <a href="#" id="brand-link" class="brand">Daily Blog</a> <!-- Brand link on the left -->
+
+      <div class="header-controls"> <!-- Right-side navigation, category pills, and theme switcher -->
+        <div class="nav-actions" role="group" aria-label="Page navigation"> <!-- Primary page buttons and links -->
+          <button id="home-btn" type="button" class="nav-btn active">Home</button> <!-- Returns to main post feed -->
+          <button id="last-viewed-btn" type="button" class="nav-btn hidden">Last Viewed</button> <!-- Reopens last read article when available -->
+          <a href="./admin.html" class="nav-btn">Admin</a> <!-- Navigates to admin publish/manage panel -->
+        </div>
+
+        <nav id="category-nav" class="category-nav" aria-label="Categories"></nav> <!-- Dynamic category filter buttons container -->
+
+        <div class="theme-switcher" role="group" aria-label="Display mode"> <!-- Theme mode switcher -->
+          <button type="button" class="theme-btn active" data-theme="light">Light</button> <!-- Light mode button -->
+          <button type="button" class="theme-btn" data-theme="dark">Dark</button> <!-- Dark mode button -->
+          <button type="button" class="theme-btn" data-theme="reader">Reader</button> <!-- Reader mode button -->
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main class="container main-layout"> <!-- Main content container -->
+    <section id="hero-section" class="hero"> <!-- Hero welcome banner and search bar -->
+      <h1>Welcome to the Blog</h1> <!-- Main page headline -->
+      <p>Fresh articles, guides, and updates published for readers.</p> <!-- Subtitle description -->
+
+      <div class="search-box"> <!-- Live search input group -->
+        <label for="search-input" class="sr-only">Search articles</label> <!-- Accessible label hidden visually -->
+        <input
+          id="search-input"
+          type="search"
+          class="search-input"
+          placeholder="Search posts by title, topic, or keyword..."
+          autocomplete="off"
+        /> <!-- Search input field -->
+        <button id="clear-search-btn" type="button" class="clear-search-btn hidden" aria-label="Clear search">
+          Clear
+        </button> <!-- Clears search input when text is entered -->
+      </div>
+    </section>
+
+    <section id="posts-grid" class="posts-grid" aria-live="polite"></section> <!-- Grid of blog post cards populated by JS -->
+
+    <article id="article-reader" class="article-reader hidden"> <!-- Full article reading view -->
+      <button id="back-btn" class="back-btn" type="button">← Back to All Posts</button> <!-- Returns from article to feed -->
+      <span id="reader-category" class="badge"></span> <!-- Article category badge -->
+      <h2 id="reader-title"></h2> <!-- Full article title -->
+      <p id="reader-meta" class="meta"></p> <!-- Publish date and estimated read time -->
+      <div id="reader-admin-actions" class="actions hidden" style="margin: 10px 0;"></div> <!-- Edit/Delete buttons shown for signed-in admin -->
+      <img id="reader-image" class="reader-image hidden" src="" alt="" /> <!-- Optional featured cover image -->
+      <div id="reader-body" class="reader-body"></div> <!-- Article paragraphs populated safely by JS -->
+    </article>
+
+    <section id="info-panel" class="info-panel hidden" aria-live="polite"> <!-- Static info / policy panel -->
+      <button id="close-info-btn" class="back-btn" type="button">← Back to Blog</button> <!-- Returns from info page to feed -->
+      <h2 id="info-title"></h2> <!-- Info page heading -->
+      <div id="info-content" class="info-content"></div> <!-- Info page paragraphs -->
+    </section>
+  </main>
+
+  <dialog id="reader-edit-dialog" class="reader-edit-dialog"> <!-- Multi-line edit modal for signed-in admin -->
+    <div class="modal-header"> <!-- Modal title and close button -->
+      <h2 style="margin: 0;">Edit Blog Post</h2> <!-- Modal heading -->
+      <button id="reader-close-edit-btn" type="button" class="back-btn" style="margin-bottom: 0;" aria-label="Close edit modal">Close</button> <!-- Closes modal without saving -->
+    </div>
+
+    <form id="reader-edit-form"> <!-- Edit post form inside modal -->
+      <input id="reader-edit-id" type="hidden" /> <!-- Hidden Firestore post ID -->
+
+      <div class="modal-field"> <!-- Title field wrapper -->
+        <label for="reader-edit-title">Title</label> <!-- Title label -->
+        <input id="reader-edit-title" type="text" required /> <!-- Post title input -->
+      </div>
+
+      <div class="modal-field"> <!-- Category field wrapper -->
+        <label for="reader-edit-category">Category</label> <!-- Category label -->
+        <input id="reader-edit-category" type="text" required /> <!-- Post category input -->
+      </div>
+
+      <div class="modal-field"> <!-- Cover image URL field wrapper -->
+        <label for="reader-edit-image-url">Cover Image URL (Optional)</label> <!-- Cover image label -->
+        <input id="reader-edit-image-url" type="text" placeholder="https://example.com/cover-image.jpg" /> <!-- Optional cover image URL input -->
+      </div>
+
+      <div id="reader-edit-preview-wrap" class="modal-preview-box hidden"> <!-- Live image preview container -->
+        <img id="reader-edit-preview-img" class="modal-preview-img" alt="Cover image preview" /> <!-- Preview image element -->
+        <button id="reader-clear-img-btn" type="button" class="clear-search-btn">Remove Image</button> <!-- Clears image URL and hides preview -->
+      </div>
+
+      <div class="modal-field"> <!-- Multi-line content field wrapper -->
+        <label for="reader-edit-content">Content</label> <!-- Content label -->
+        <textarea id="reader-edit-content" rows="8" required></textarea> <!-- Multi-line post content textarea -->
+      </div>
+
+      <div class="modal-meta-row"> <!-- Word count readout and paragraph tip -->
+        <span id="reader-edit-word-count">0 words · 1 min read</span> <!-- Live word and read-time counter -->
+        <span>Separate paragraphs with a blank line</span> <!-- Formatting helper note -->
+      </div>
+
+      <div class="actions"> <!-- Save and Cancel action buttons -->
+        <button id="reader-save-edit-btn" type="submit" class="nav-btn active">Save Changes</button> <!-- Submits updated post to Firestore -->
+        <button id="reader-cancel-edit-btn" type="button" class="back-btn" style="margin-bottom: 0;">Cancel</button> <!-- Cancels editing and closes modal -->
+      </div>
+    </form>
+
+    <p id="reader-edit-msg" class="modal-msg" role="status" aria-live="polite"></p> <!-- Status or error feedback inside modal -->
+  </dialog>
+
+  <footer class="site-footer"> <!-- Bottom footer bar -->
+    <div class="footer-inner"> <!-- Footer flex layout -->
+      <p class="copyright">© 2026 Daily Blog. All rights reserved.</p> <!-- Copyright notice -->
+      <nav class="footer-links" aria-label="Footer legal and info links"> <!-- Footer links and info triggers -->
+        <a href="./admin.html" class="footer-link-btn">Admin Panel</a> <!-- Footer link to admin page -->
+        <button type="button" class="footer-link-btn" data-page="about">About</button> <!-- Opens About info page -->
+        <button type="button" class="footer-link-btn" data-page="contact">Contact</button> <!-- Opens Contact info page -->
+        <button type="button" class="footer-link-btn" data-page="privacy">Privacy Policy</button> <!-- Opens Privacy Policy page -->
+        <button type="button" class="footer-link-btn" data-page="terms">Terms of Service</button> <!-- Opens Terms of Service page -->
+        <button type="button" class="footer-link-btn" data-page="disclaimer">Disclaimer</button> <!-- Opens Disclaimer page -->
+      </nav>
+    </div>
+  </footer>
+
+  <script type="module" src="./reader.js"></script> <!-- Loads reader.js as an ES module -->
+</body>
+</html>
